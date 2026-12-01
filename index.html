@@ -94,7 +94,7 @@ $("#app").innerHTML=({hoje:vHoje,treino:vTreino,menu:vMenu,compras:vCompras,evo:
 function vHoje(){const g=goals(),d=D(),t=tot(d.foods);
 let h=`<h1>Hoje</h1><div class="row" style="margin-bottom:12px"><input type="date" value="${date}" onchange="date=this.value||today();R()"><button class="s" onclick="date=today();R()">Hoje</button></div>`;
 if(!g)h+=`<div class="card note">Informe idade e sexo na aba Perfil para calcular suas metas. Até lá, os totais aparecem sem comparação.</div>`;
-h+=bkBanner()+`<div class="card"><h2>Peso e rotina</h2><div class="g3"><div><label>Peso (kg)</label><input type="number" step=".1" inputmode="decimal" value="${d.weight||""}" onchange="D().weight=parseFloat(this.value.replace(',','.'))||null;save();R()"></div><div><label>Sono (h)</label><input type="number" step=".5" inputmode="decimal" value="${d.sleep||""}" onchange="D().sleep=parseFloat(this.value)||null;save()"></div><div><label>Treinei</label><input type="checkbox" ${d.trained?"checked":""} onchange="D().trained=this.checked;save()"></div></div>${mealsRow(d)}</div>`;
+h+=missionCard()+bkBanner()+`<div class="card"><h2>Peso e rotina</h2><div class="g3"><div><label>Peso (kg)</label><input type="number" step=".1" inputmode="decimal" value="${d.weight||""}" onchange="D().weight=parseFloat(this.value.replace(',','.'))||null;save();R()"></div><div><label>Sono (h)</label><input type="number" step=".5" inputmode="decimal" value="${d.sleep||""}" onchange="D().sleep=parseFloat(this.value)||null;save()"></div><div><label>Treinei</label><input type="checkbox" ${d.trained?"checked":""} onchange="D().trained=this.checked;save()"></div></div>${mealsRow(d)}</div>`;
 h+=sleepCard()+`<div class="card"><h2>Totais do dia</h2>`;
 if(g)h+=bar("Calorias",t.k,g.kcal," kcal")+bar("Proteína",t.p,g.pr," g")+bar("Carboidratos",t.c,g.carb," g")+bar("Gorduras",t.g,g.fat," g")+bar("Fibras",t.f,g.fib," g")+bar("Água",d.water,g.agua," ml");
 else h+=`<p>${Math.round(t.k)} kcal, ${Math.round(t.p)} g P, ${Math.round(t.c)} g C, ${Math.round(t.g)} g G, ${Math.round(t.f)} g fibras</p><p>Água: ${d.water} ml</p>`;
@@ -337,6 +337,66 @@ if(shf=="Marcados"){const mk=SH.filter(x=>(S.sh[x[0]]||{}).c),est=mk.reduce((t,x
 return h+(mk.length?`<div class="card"><h2>Minha lista</h2>${mk.map(shRow).join("")}<p style="margin:10px 0 0"><b>Custo estimado: R$ ${br(est)}</b> <small class="note">(preço × quantidade; sem quantidade, vale 1)</small></p></div>`:`<div class="card"><p class="note">Nada marcado ainda. Marque os itens nas abas Mercado, Açougue e Hortifruti.</p></div>`)}
 return h+shRank()+`<div class="card"><h2>${shf}</h2>${SH.filter(x=>x[1]==shf).map(shRow).join("")}</div><small class="note" style="display:block;margin:0 0 12px">Valores nutricionais aproximados do alimento cru ou como comprado. O app não inventa preços: use os da sua região.</small>`}
 function rails(t){const mk=id=>{let r=document.getElementById(id);if(!r){r=document.createElement("div");r.id=id;r.className="rail "+(id=="rl"?"l":"r");document.body.appendChild(r)}if(r.dataset.t!=t){r.dataset.t=t;const off=id=="rl"?0:3;r.innerHTML=[0,1,2].map(i=>{const q=PH[(t+off+i)%PH.length];return '<i style="background-image:url('+q[0]+');background-position:'+q[1]+'"></i>'}).join("")}};mk("rl");mk("rr")}
+S.cl=S.cl||{};let clOnly=false;
+const CLS=["Proteínas","Carboidratos (energia)","Leguminosas","Leite e derivados","Gorduras e calorias extras","Frutas","Legumes e verduras","Opcionais"];
+const CL=[["ovo","Proteínas","Ovos","Proteína completa e barata. Cerca de 2 dúzias por semana.",1],
+["frang","Proteínas","Peito de frango","Proteína magra. Cerca de 1 kg por semana.",1],
+["pati","Proteínas","Patinho ou coxão mole","Carne magra. Cerca de 1 kg por semana; congele em porções.",1],
+["moid","Proteínas","Carne moída magra","Prática para vários pratos. Cerca de 500 g por semana.",0],
+["tilap","Proteínas","Filé de tilápia congelado","Peixe barato e leve. Cerca de 500 g por semana.",0],
+["sard","Proteínas","Sardinha em lata","Proteína e ômega-3. 2 a 3 latas por semana.",0],
+["atum","Proteínas","Atum em lata (na água)","Proteína prática. Cerca de 2 latas por semana.",0],
+["figa","Proteínas","Fígado de boi","Rico em ferro. No máximo uma vez por semana.",0],
+["arroz","Carboidratos (energia)","Arroz branco","Base da dieta. Cerca de 1,5 kg por semana.",1],
+["macar","Carboidratos (energia)","Macarrão","Calorias fáceis. Cerca de 800 g por semana.",1],
+["bdoce","Carboidratos (energia)","Batata-doce","Carboidrato com fibra. Cerca de 1 kg por semana.",1],
+["bata","Carboidratos (energia)","Batata inglesa","Barata e fácil. Cerca de 1 kg por semana.",0],
+["mand","Carboidratos (energia)","Mandioca (aipim)","Calórica. A congelada descascada facilita.",0],
+["aveia","Carboidratos (energia)","Aveia em flocos","Calórica e com fibra, ótima na vitamina. Cerca de 500 g por semana.",1],
+["paof","Carboidratos (energia)","Pão francês ou pão de forma integral","Prático. Cerca de 700 g por semana.",0],
+["floc","Carboidratos (energia)","Flocão de milho (cuscuz)","Carboidrato barato para o café da manhã.",0],
+["fcar","Leguminosas","Feijão carioca","Proteína, fibra e ferro. Cerca de 1 kg por semana.",1],
+["fpre","Leguminosas","Feijão preto","Alternativa ao carioca. Cerca de 500 g por semana.",0],
+["lent","Leguminosas","Lentilha","Boa proteína vegetal. Cerca de 500 g por semana.",0],
+["leit","Leite e derivados","Leite integral","Calorias líquidas. Cerca de 6 L por semana.",1],
+["lpo","Leite e derivados","Leite em pó integral","Muita caloria e proteína por real. Use na vitamina.",0],
+["iogu","Leite e derivados","Iogurte natural","Acrescente fruta e aveia. Cerca de 1 kg por semana.",0],
+["queij","Leite e derivados","Queijo mussarela","Proteína e gordura. Cerca de 300 g por semana.",0],
+["pasta","Gorduras e calorias extras","Pasta de amendoim","Muita caloria em pouco volume. Prefira a que só tem amendoim.",1],
+["amend","Gorduras e calorias extras","Amendoim torrado","Bem mais barato que castanhas.",0],
+["azei","Gorduras e calorias extras","Azeite","Calorias extras sem aumentar o prato. 1 garrafa a cada 2 semanas.",1],
+["oleo","Gorduras e calorias extras","Óleo de soja","Para cozinhar, mais barato que o azeite.",0],
+["abac","Gorduras e calorias extras","Abacate","Gordura boa. Barato na safra.",0],
+["bana","Frutas","Banana prata","Fruta mais barata por caloria. Cerca de 1,5 kg por semana.",1],
+["maca","Frutas","Maçã","Boa para o lanche. Cerca de 1 kg por semana.",0],
+["lara","Frutas","Laranja","Vitamina C. Compre a da estação.",0],
+["mamao","Frutas","Mamão","Fibra, barato na safra.",0],
+["broc","Legumes e verduras","Brócolis","Fibra e vitaminas. O congelado costuma ser mais barato fora de época.",0],
+["cen","Legumes e verduras","Cenoura","Barata e dura bastante. Cerca de 500 g por semana.",0],
+["tom","Legumes e verduras","Tomate","Para salada e molhos.",0],
+["alf","Legumes e verduras","Alface","Compre inteira e lave ao chegar.",0],
+["rep","Legumes e verduras","Repolho","Rende muito e é barato.",0],
+["ceb","Legumes e verduras","Cebola e alho","Temperos de base.",0],
+["mel","Opcionais","Mel","Calorias extras na vitamina ou na aveia.",0],
+["crea","Opcionais","Creatina monohidratada","3 a 5 g por dia. Único suplemento que costuma valer a pena.",0],
+["whey","Opcionais","Whey protein","Só se sair mais barato que a comida por proteína. Confira o rótulo.",0]];
+function clSet(id,v){S.cl[id]=v?1:0;save();rr()}
+function vCompras(){const all=CL.length,done=CL.filter(x=>S.cl[x[0]]).length;
+let h=`<h1>Compras</h1><div class="card"><b>${done} de ${all} marcados</b><div class="tr"><div class="fl" style="width:${done/all*100}%;background:var(--ok)"></div></div><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" ${clOnly?"checked":""} onchange="clOnly=this.checked;rr()">Mostrar só o que falta</label><div class="row" style="margin-top:8px"><button class="s" onclick="if(confirm('Desmarcar tudo?')){S.cl={};save();R()}">Desmarcar tudo</button></div><small class="note" style="display:block;margin-top:8px">★ = essencial. Quantidades aproximadas para cerca de 3.000 kcal por dia, durante 1 semana. Ajuste ao seu cardápio e ao que já tem em casa.</small></div>`;
+CLS.forEach(sec=>{const it=CL.filter(x=>x[1]==sec&&(!clOnly||!S.cl[x[0]]));if(!it.length)return;h+=`<div class="card"><h2>${sec}</h2>`+it.map(x=>`<label class="li" style="gap:12px;justify-content:flex-start;align-items:flex-start;${S.cl[x[0]]?"opacity:.5":""}"><input type="checkbox" ${S.cl[x[0]]?"checked":""} onchange="clSet('${x[0]}',this.checked)" style="margin-top:3px"><span><b style="${S.cl[x[0]]?"text-decoration:line-through":""}">${x[4]?"\u2605 ":""}${x[2]}</b><br><small class="note">${x[3]}</small></span></label>`).join("")+`</div>`});return h}
+function curW(){const k=Object.keys(S.d).filter(z=>S.d[z].weight).sort();if(!k.length)return+S.p.w||0;const l=k.slice(-7).map(z=>S.d[z].weight);return l.reduce((t,n)=>t+n,0)/l.length}
+function startW(){const k=Object.keys(S.d).filter(z=>S.d[z].weight).sort();return k.length?S.d[k[0]].weight:+S.p.w||0}
+function streak(g){let n=0;for(let i=0;i<60;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const x=S.d[dt.toLocaleDateString("sv")];if(x&&x.foods&&x.foods.length&&tot(x.foods).k>=g.kcal*.9)n++;else if(i>0)break}return n}
+const chip=(ok,t)=>`<span style="padding:5px 12px;border-radius:14px;border:1px solid var(--ln);${ok?"background:var(--ok);color:#fff;border-color:var(--ok)":""}">${ok?"\u2713 ":""}${t}</span>`;
+function missionCard(){const g=goals(),d=D(),w=curW(),w0=startW(),gl=+S.p.goal;let h=`<div class="card"><h2>Minha meta</h2>`;
+if(gl&&w){const pr=gl>w0?Math.max(0,Math.min(100,(w-w0)/(gl-w0)*100)):0;h+=`<div class="mh"><span>${fm(w0)} kg</span><b>${fm(w)} kg agora</b><span>${fm(gl)} kg</span></div><div class="tr"><div class="fl" style="width:${pr}%;background:var(--ac)"></div></div><small class="note">${Math.round(pr)}% do caminho${gl>w?`, faltam ${fm(gl-w)} kg`:", meta atingida"}.</small>`}else h+=`<small class="note">Preencha o Perfil e registre seu peso para acompanhar o caminho até a meta.</small>`;
+if(g){const u=tot(d.foods);h+=`<p style="margin:10px 0 6px"><b>Missão de hoje</b></p><div class="row">${chip(u.k>=g.kcal*.9,"Calorias")}${chip(u.p>=g.pr*.9,"Proteína")}${chip((d.sleep||0)>=7,"Sono 7 h")}${chip(d.water>=g.agua*.8,"Água")}${chip(!!d.trained,"Treino")}</div><small class="note" style="display:block;margin-top:6px">Sequência batendo as calorias: ${streak(g)} dia(s). ${new Date().getDay()==0?"Hoje é domingo: faça sua revisão na aba Evolução.":""}</small>`}
+return h+`</div>`}
+function adj(n){const g=goals();if(!g)return;S.p.kov=g.kcal+n;save();R()}
+function goalCard(){const g=goals(),w=curW(),w0=startW(),gl=+S.p.goal;let h=`<div class="card"><h2>Marcos até ${gl||"?"} kg</h2>`;
+if(gl&&w0&&gl>w0){const ms=[];for(let m=Math.ceil((w0+1)/2)*2;m<gl;m+=2)ms.push(m);ms.push(gl);h+=`<div class="row">${ms.map(m=>chip(w>=m,m+" kg")).join("")}</div><small class="note" style="display:block;margin-top:6px">Comemore cada marco. Ganho saudável é lento: de 0,25 a 0,5 kg por semana.</small>`}else h+=`<small class="note">Defina o peso-meta no Perfil.</small>`;
+if(g)h+=`<p style="margin:12px 0 4px"><b>Ajustar a meta de calorias</b> <small class="note">(hoje ${g.kcal} kcal)</small></p><div class="row"><button class="s" onclick="adj(-150)">\u2212150</button><button class="s" onclick="adj(200)">+200</button><button class="s" onclick="adj(300)">+300</button></div><small class="note" style="display:block;margin-top:6px">Siga a sugestão do relatório semanal e só mude depois de 2 a 3 semanas de dados. A mudança fica no histórico do Perfil.</small>`;return h+`</div>`}
+function msCard(){return goalCard()+msCard0()+ftCard()+sumCard()}
 const R0=R;R=function(){R0();decorate()};
 R();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
