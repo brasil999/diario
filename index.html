@@ -144,6 +144,9 @@ body{padding-left:24px;padding-right:24px}
 .trban span{position:absolute;left:14px;bottom:10px;z-index:1;color:#fff;font:700 24px "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:1px;text-transform:uppercase}
 :root[data-lite="1"] .card{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root[data-lite="1"] .sbt{animation:none!important}
+:root[data-t="concreto"]{--mut:#52525a;--wa:#7a5f00}
+:root[data-t="concreto"] nav button.on{color:var(--ac2)}
+:root[data-t="concreto"] .sec>summary::after{color:var(--ac2)}
 </style></head><body>
 <div id="app"></div>
 <nav id="nav"></nav>
@@ -153,7 +156,7 @@ const $=s=>document.querySelector(s),e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"
 const today=()=>new Date().toLocaleDateString("sv"),r1=n=>Math.round(n*10)/10,fm=n=>String(r1(n)).replace(".",",");
 let S=null;try{S=JSON.parse(localStorage.getItem("hip1"))}catch(x){}
 S=S||{p:{h:"",w:"",age:"",sex:"",act:1.55,sup:10,goal:""},d:{},l:{}};
-const save=()=>{try{Object.keys(S.d).forEach(k=>{const x=S.d[k];if(!(x.foods&&x.foods.length)&&!x.weight&&!x.sleep&&!x.trained&&!x.water&&!x.bed&&!x.wake&&!x.fad&&!x.dor&&!x.meals&&!x.sl&&!x.veg&&!x.fr&&!x.fish)delete S.d[k]});localStorage.setItem("hip1",JSON.stringify(S))}catch(x){}};
+const save=()=>{try{Object.keys(S.d).forEach(k=>{const x=S.d[k];if(!(x.foods&&x.foods.length)&&!x.weight&&!x.sleep&&!x.trained&&!x.water&&!x.bed&&!x.wake&&!x.fad&&!x.dor&&!x.meals&&!x.sl&&!x.veg&&!x.fr&&!x.fish)delete S.d[k]});localStorage.setItem("hip1",JSON.stringify(S))}catch(x){if(!window.__sf){window.__sf=1;alert("Não foi possível salvar os dados neste aparelho (armazenamento cheio ou bloqueado). Baixe um backup agora, no Perfil.")}}};
 let tab="hoje",date=today(),day="Upper";
 const D=()=>S.d[date]||(S.d[date]={foods:[],water:0});
 const tot=fs=>fs.reduce((t,f)=>{for(const k of"kpcgf")t[k]+=f[k];return t},{k:0,p:0,c:0,g:0,f:0});
@@ -308,7 +311,7 @@ else if(/cha/.test(u)){q=n*5;ap=1}else if(/^colher/.test(u)){const k=lk(SPOON,f)
 else{const k=lk(UNIT,f);if(k){q=n*UNIT[k];ap=1}else if(u||n<20)return{raw,ok:0,why:"sem medida padrão para esse alimento. Informe em gramas (ex.: 150 g)"};else q=n}
 return Object.assign({raw,ok:1,ap},mkf(f,q))}
 let ftxt="",FRE=[];
-function calcF(){FRE=ftxt.split(/[\n,;+]| e /).map(parseOne).filter(Boolean);rr()}
+function calcF(){FRE=ftxt.replace(/água e sal/gi,"água_e_sal").split(/[\n,;+]| e /).map(x=>parseOne(x.replace(/_/g," "))).filter(Boolean);rr()}
 function pushFoods(a){a.forEach(x=>{D().foods.push({n:x.fn,q:r1(x.q),k:x.k,p:x.p,c:x.c,g:x.g,f:x.f});S.rc=S.rc.filter(z=>z.fn!=x.fn);S.rc.unshift({fn:x.fn,q:Math.round(x.q)})});S.rc=S.rc.slice(0,8);save()}
 function addFRE(){pushFoods(FRE.filter(r=>r.ok));FRE=[];ftxt="";R()}
 function addRc(i){const x=S.rc[i],f=F.find(z=>z[0]==x.fn);if(!f)return;pushFoods([mkf(f,x.q)]);R()}
@@ -475,7 +478,8 @@ return `<div class="card"><h2>Primeira semana</h2>${L.map(z=>`<div class="li" st
 function helpCard(){return `<div class="card"><h2>Ajuda</h2><details><summary>Entenda os termos</summary><p><b>Série de trabalho:</b> uma série séria, que conta para o treino. O aquecimento não conta.</p><p><b>Repetições de reserva (RIR):</b> quantas repetições você ainda conseguiria fazer ao terminar a série. RIR 2 significa que sobraram 2.</p><p><b>Dupla progressão:</b> fique na mesma carga até completar todas as séries no topo das repetições; depois suba a carga.</p><p><b>Deload:</b> semana mais leve, com metade das séries, para recuperar.</p><p><b>Superávit:</b> comer um pouco acima da manutenção para ganhar peso.</p></details><details><summary>Sobre o app e a sua saúde</summary><p>Este app é um diário e traz estimativas gerais. Ele não substitui nutricionista, educador físico nem médico.</p><p>Procure um profissional se o peso não subir mesmo comendo a meta por semanas, se sentir cansaço fora do normal, perder peso sem explicação ou tiver dor persistente nas articulações.</p><p>Se a vontade de mudar o corpo começar a pesar muito no seu humor, conversar com um profissional de saúde também ajuda.</p></details></div>`}
 function applyTheme(){const r=document.documentElement;r.dataset.t=S.theme;r.dataset.fx=S.fx?"1":"0";r.dataset.lite=S.lite?"1":"0";const m=document.querySelector('meta[name=theme-color]');if(m)m.content=({caverna:"#08080a",concreto:"#d4d4d8"})[S.theme]||"#08080a"}
 function themeCard(){return `<div class="card"><h2>Visual</h2><div class="chips">${THS.map(t=>`<button class="${S.theme==t[0]?"on":""}" onclick="setTheme('${t[0]}')">${t[1]}</button>`).join("")}</div><small class="note">${THS.find(t=>t[0]==S.theme)[2]}.</small><label style="display:flex;gap:10px;align-items:center;margin-top:10px"><input type="checkbox" ${S.fx?"checked":""} onchange="setFx(this.checked)">Efeitos de caverna (textura, lua e morcegos)</label><label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" ${S.lite?"checked":""} onchange="S.lite=this.checked;save();applyTheme()">Modo leve (sem desfoque nem animações, para celulares lentos)</label></div>`}
-function moon(){if(!document.getElementById('moon')){const m=document.createElement('div');m.id='moon';document.body.appendChild(m)}if(tab=="evo"&&!S.rev){S.rev=1;save()}}
+function moon(){if(!document.getElementById('moon')){const m=document.createElement('div');m.id='moon';document.body.appendChild(m)}if(tab=="evo"&&!S.rev){S.rev=1;save()}labelAll()}
+function labelAll(){document.querySelectorAll("#app input:not([aria-label]),#app select:not([aria-label]),#app textarea:not([aria-label])").forEach(i=>{const l=i.parentElement&&i.parentElement.querySelector("label"),t=(l&&l.textContent)||i.placeholder||i.title;if(t)i.setAttribute("aria-label",t.trim())})}
 applyTheme();
 const R0=R;R=function(){R0();decorate();cave();secs();moon()};
 R();
